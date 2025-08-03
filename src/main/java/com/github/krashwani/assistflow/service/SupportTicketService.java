@@ -12,5 +12,5 @@ public interface SupportTicketService {
     public String createTicket(SupportTicketDTO supportTicketDTO);
     public void updateTicketStatus(String ticketId, TicketStatusDTO ticketStatusDTO);
     public Optional<SupportTicketDTO> getTicketById(String ticketId);
-    public PaginatedResponseDTO<SupportTicketDTO> getAllTickets(TicketFilterRequestDTO ticketFilterRequestDTO);
+    public PaginatedResponseDTO<SupportTicketDTO> getFilteredTickets(TicketFilterRequestDTO ticketFilterRequestDTO);
 }

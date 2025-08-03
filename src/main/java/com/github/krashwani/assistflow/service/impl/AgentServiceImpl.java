@@ -1,16 +1,15 @@
 package com.github.krashwani.assistflow.service.impl;
 
 import com.github.krashwani.assistflow.domain.enums.UserRole;
-import com.github.krashwani.assistflow.dto.AgentRequestDTO;
-import com.github.krashwani.assistflow.dto.AgentResponseDTO;
+import com.github.krashwani.assistflow.dto.*;
 import com.github.krashwani.assistflow.domain.model.Agent;
 import com.github.krashwani.assistflow.domain.model.SupportTicket;
 import com.github.krashwani.assistflow.domain.model.TicketAssignment;
 import com.github.krashwani.assistflow.domain.model.TicketAssignmentId;
-import com.github.krashwani.assistflow.dto.SupportTicketDTO;
 import com.github.krashwani.assistflow.exception.domain.AgentNotFoundException;
 import com.github.krashwani.assistflow.exception.domain.TicketNotFoundException;
 import com.github.krashwani.assistflow.mapper.AgentMapper;
+import com.github.krashwani.assistflow.mapper.PaginatedResponseMapper;
 import com.github.krashwani.assistflow.mapper.SupportTicketMapper;
 import com.github.krashwani.assistflow.repository.AgentRepository;
 import com.github.krashwani.assistflow.repository.SupportTicketRepository;
@@ -24,6 +23,8 @@ import com.github.krashwani.assistflow.strategy.assignment.enums.AgentAssignment
 import com.github.krashwani.assistflow.strategy.assignment.StrategyDecisionResolver;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -44,8 +45,9 @@ public class AgentServiceImpl implements AgentService {
     private final SupportTicketRepository supportTicketRepository;
     private final AgentAssignmentStrategyFactory strategyFactory;
     private final StrategyDecisionResolver strategyResolver;
+    private final PaginatedResponseMapper paginatedResponseMapper;
 
-    public AgentServiceImpl(AgentRepository agentRepository, AgentMapper agentMapper, SupportTicketMapper supportTicketMapper, TicketAssignmentRepository ticketAssignmentRepository, SupportTicketRepository supportTicketRepository, AgentAssignmentStrategyFactory strategyFactory, StrategyDecisionResolver strategyResolver) {
+    public AgentServiceImpl(AgentRepository agentRepository, AgentMapper agentMapper, SupportTicketMapper supportTicketMapper, TicketAssignmentRepository ticketAssignmentRepository, SupportTicketRepository supportTicketRepository, AgentAssignmentStrategyFactory strategyFactory, StrategyDecisionResolver strategyResolver, PaginatedResponseMapper paginatedResponseMapper) {
         this.agentRepository = agentRepository;
         this.agentMapper = agentMapper;
         this.supportTicketMapper = supportTicketMapper;
@@ -53,6 +55,7 @@ public class AgentServiceImpl implements AgentService {
         this.supportTicketRepository = supportTicketRepository;
         this.strategyFactory = strategyFactory;
         this.strategyResolver = strategyResolver;
+        this.paginatedResponseMapper = paginatedResponseMapper;
     }
 
 
@@ -156,6 +159,16 @@ public class AgentServiceImpl implements AgentService {
                 .stream()
                 .map(agentMapper::toResponseDto)
                 .toList();
+    }
+
+    @Override
+    public PaginatedResponseDTO<AgentResponseDTO> getFilteredAgents(AgentFilterRequestDTO agentFilterRequestDTO){
+        PageRequest page = PageRequest.of(agentFilterRequestDTO.getPage(),agentFilterRequestDTO.getSize());
+
+        Specification<Agent> spec = AgentSpecification.build(agentFilterRequestDTO);
+
+        Page<Agent> agentsPage = agentRepository.findAll(spec,page);
+        return paginatedResponseMapper.convertPageToResponseDTO(agentsPage,agentMapper::toResponseDto);
     }
 
 }

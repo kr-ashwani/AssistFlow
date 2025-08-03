@@ -56,7 +56,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     }
 
     @Override
-    public PaginatedResponseDTO<SupportTicketDTO> getAllTickets(TicketFilterRequestDTO ticketFilterRequestDTO){
+    public PaginatedResponseDTO<SupportTicketDTO> getFilteredTickets(TicketFilterRequestDTO ticketFilterRequestDTO){
         Sort sort = Sort.by(new Sort.Order(ticketFilterRequestDTO.getDirection(),ticketFilterRequestDTO.getSortBy()));
         PageRequest page = PageRequest.of(ticketFilterRequestDTO.getPage(),ticketFilterRequestDTO.getSize(),sort);
 

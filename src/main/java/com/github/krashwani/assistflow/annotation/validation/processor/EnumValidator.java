@@ -4,7 +4,9 @@ import com.github.krashwani.assistflow.annotation.validation.ValidEnum;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+import java.lang.reflect.Array;
 import java.util.Arrays;
+import java.util.Collection;
 
 public class EnumValidator implements ConstraintValidator<ValidEnum, Object> {
 
@@ -19,7 +21,29 @@ public class EnumValidator implements ConstraintValidator<ValidEnum, Object> {
 
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
-        if (value == null) return this.includeNull;
+        if (value == null) return includeNull;
+
+        if (value.getClass().isArray()) {
+            int length = Array.getLength(value);
+            for (int i = 0; i < length; i++) {
+                Object element = Array.get(value, i);
+                if (!isValidEnum(element)) return false;
+            }
+            return true;
+        }
+
+        if (value instanceof Collection<?>) {
+            for (Object element : (Collection<?>) value) {
+                if (!isValidEnum(element)) return false;
+            }
+            return true;
+        }
+
+        return isValidEnum(value);
+    }
+
+    private boolean isValidEnum(Object value) {
+        if (value == null) return includeNull;
 
         String valueToCheck;
 

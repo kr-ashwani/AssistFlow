@@ -15,7 +15,7 @@ import java.util.List;
 public interface SupportTicketRepository extends JpaRepository<SupportTicket,String>, JpaSpecificationExecutor<SupportTicket> {
 
     @Override
-    @EntityGraph(attributePaths = {"tags"})
+    @EntityGraph(attributePaths = {"tags", "customer", "assignedAgents"})
     Page<SupportTicket> findAll(Specification<SupportTicket> spec,Pageable pageable);
 
     @Query(" SELECT a FROM SupportTicket a JOIN a.assignedAgents s WHERE s.ticketAssignmentId.agentId = :agentId")

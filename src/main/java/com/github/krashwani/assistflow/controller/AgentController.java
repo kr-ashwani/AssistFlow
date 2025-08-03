@@ -1,8 +1,6 @@
 package com.github.krashwani.assistflow.controller;
 
-import com.github.krashwani.assistflow.dto.AgentRequestDTO;
-import com.github.krashwani.assistflow.dto.AgentResponseDTO;
-import com.github.krashwani.assistflow.dto.SupportTicketDTO;
+import com.github.krashwani.assistflow.dto.*;
 import com.github.krashwani.assistflow.payload.ApiResponse;
 import com.github.krashwani.assistflow.service.AgentService;
 import jakarta.validation.Valid;
@@ -42,5 +40,11 @@ public class AgentController {
     ApiResponse<String> assignTicketToQualifiedAgent(@PathVariable String ticketId){
         String agentId = agentService.autoAssignTicketToAgent(ticketId);
         return ApiResponse.success(String.format("Ticket id '%s' is successfully assigned to agent id '%s'",ticketId,agentId));
+    }
+
+    @GetMapping
+    ApiResponse<PaginatedResponseDTO<AgentResponseDTO>> getFilteredAgents(@Valid @ModelAttribute AgentFilterRequestDTO agentFilterRequestDTO){
+        PaginatedResponseDTO<AgentResponseDTO> filteredAgents = agentService.getFilteredAgents(agentFilterRequestDTO);
+        return ApiResponse.success(filteredAgents,"Agents are fetched successfully!");
     }
 }

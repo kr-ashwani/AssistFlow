@@ -4,7 +4,6 @@ import com.github.krashwani.assistflow.dto.PaginatedResponseDTO;
 import com.github.krashwani.assistflow.dto.SupportTicketDTO;
 import com.github.krashwani.assistflow.dto.TicketFilterRequestDTO;
 import com.github.krashwani.assistflow.dto.TicketStatusDTO;
-import com.github.krashwani.assistflow.exception.apiError.BadRequestException;
 import com.github.krashwani.assistflow.exception.domain.TicketNotFoundException;
 import com.github.krashwani.assistflow.payload.ApiResponse;
 import com.github.krashwani.assistflow.service.SupportTicketService;
@@ -41,8 +40,8 @@ public class SupportTicketController {
     }
 
     @GetMapping
-    ApiResponse<PaginatedResponseDTO<SupportTicketDTO>> getAllTickets(@Valid @RequestBody TicketFilterRequestDTO ticketFilterRequestDTO){
-        PaginatedResponseDTO<SupportTicketDTO> allTickets = supportTicketService.getAllTickets(ticketFilterRequestDTO);
-        return ApiResponse.success(allTickets,"Tickets are fetched successfully!");
+    ApiResponse<PaginatedResponseDTO<SupportTicketDTO>> getFilteredTickets(@Valid @ModelAttribute TicketFilterRequestDTO ticketFilterRequestDTO){
+        PaginatedResponseDTO<SupportTicketDTO> filteredTickets = supportTicketService.getFilteredTickets(ticketFilterRequestDTO);
+        return ApiResponse.success(filteredTickets,"Tickets are fetched successfully!");
     }
 }
